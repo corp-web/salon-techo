@@ -102,6 +102,11 @@ dialog h3{margin:0 0 4px;font-size:20px}
 @media(max-width:520px){.tl .blk{padding:3px 6px}.tl .blk .pay{padding:3px 8px}}
 .tl .now{position:absolute;left:-4px;right:0;border-top:2px solid var(--warn);z-index:3;pointer-events:none}
 .tl .now::before{content:'';position:absolute;left:-5px;top:-6px;width:10px;height:10px;border-radius:50%;background:var(--warn)}
+.tl .blk.own{background:repeating-linear-gradient(135deg,#e9edf3 0 8px,#dde4ee 8px 16px);border-left-color:#5b6f8f;color:#2f3d55}
+.tl .blk.own .t{color:#5b6f8f}
+.otag{display:inline-block;background:#5b6f8f;color:#fff;font-size:11px;font-weight:600;padding:1px 7px;border-radius:999px;margin-right:6px;vertical-align:1px}
+.btn.own{background:#e9edf3;border-color:#b9c4d6;color:#2f3d55;font-weight:600;padding:18px 14px}
+.hist .h{display:flex;align-items:center;gap:8px}.hist .h .hb{flex:1;min-width:0}
 .cal{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}
 .cal .wd{text-align:center;font-size:13px;color:var(--sub);padding:4px 0}
 .cal .day{background:var(--card);border:1px solid var(--line);border-radius:10px;min-height:104px;padding:6px;cursor:pointer;overflow:hidden;min-width:0}
@@ -112,11 +117,13 @@ dialog h3{margin:0 0 4px;font-size:20px}
 .cal .sun .n,.cal .wd:first-child{color:var(--warn)}.cal .sat .n,.cal .wd:last-child{color:#4a6a9a}
 .cal .ev{font-size:12px;background:var(--soft);border-radius:6px;padding:2px 5px;margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .cal .ev.done{opacity:.5}
+.cal .ev.own{background:#dde4ee;color:#2f3d55}
+.cal .cnt.own{background:#5b6f8f;border-radius:6px}
 .cal .more{font-size:11px;color:var(--sub);margin-top:2px}
 .cal .cnt{display:none}
 @media(max-width:520px){nav{gap:2px;padding:6px 6px 8px}nav button{font-size:12.5px!important;padding:12px 0!important;letter-spacing:-.02em}
-  .cal .day{min-height:58px;padding:4px;text-align:center}.cal .ev,.cal .more{display:none}
-  .cal .cnt{display:block;margin:4px auto 0;width:22px;height:22px;line-height:22px;border-radius:50%;background:var(--accent);color:#fff;font-size:12px}}
+  .cal .day{min-height:58px;padding:4px;text-align:center}.cal .n{display:block}.cal .ev,.cal .more{display:none}
+  .cal .cnt{display:inline-block;margin:4px 1px 0;width:22px;height:22px;line-height:22px;border-radius:50%;background:var(--accent);color:#fff;font-size:12px}}
 @media(max-width:520px){nav button{font-size:14px}.item .time{width:52px;font-size:17px}.total b{font-size:28px}}
 </style>
 </head>
@@ -139,7 +146,7 @@ dialog h3{margin:0 0 4px;font-size:20px}
     <button class="btn" id="yPrev">◀</button><div class="d" id="yDate"></div><button class="btn" id="yNext">▶</button>
     <button class="btn sm" id="yToday">今日</button>
   </div>
-  <button class="btn main big" id="yAdd">＋ 予約を入れる</button>
+  <div class="row"><button class="btn main big" id="yAdd" style="flex:1;width:auto">＋ 予約を入れる</button><button class="btn own" id="yOwn">＋ 自分の予定</button></div>
   <p class="sub" id="yCount" style="margin:12px 4px 0"></p>
   <div class="card" style="margin-top:8px;padding:16px 10px 8px 0"><div class="tl" id="yList"></div></div>
 </section>
@@ -246,15 +253,19 @@ dialog h3{margin:0 0 4px;font-size:20px}
 <!-- 予約ダイアログ -->
 <dialog id="dlgRes">
   <h3 id="rTitle" tabindex="-1" autofocus style="outline:none">予約</h3>
+  <div class="seg" id="rKind" style="margin-top:12px"><button type="button" data-k="res">お客様の予約</button><button type="button" data-k="own">自分の予定</button></div>
   <label>日付</label><input id="rDate" type="date">
   <div class="row"><div style="flex:1"><label>開始</label><input id="rTime" type="time" step="900"></div><span style="padding-top:34px">〜</span><div style="flex:1"><label>終了</label><input id="rEnd" type="time" step="900"></div></div>
   <div class="chips" id="rDur" style="margin-top:8px"><button type="button" class="chip" data-m="30">30分</button><button type="button" class="chip" data-m="60">1時間</button><button type="button" class="chip" data-m="90">1時間半</button><button type="button" class="chip" data-m="120">2時間</button><button type="button" class="chip" data-m="180">3時間</button></div>
-  <label>お名前</label><input id="rName" list="names" placeholder="例：山田 花子">
+  <label id="rNameLbl">お名前</label><input id="rName" list="names" placeholder="例：山田 花子">
+  <div id="rResOnly">
   <label>メニュー</label><div class="chips" id="rMenus"></div>
   <div id="rProdsBox"><label>商品</label><div class="chips" id="rProds"></div></div>
   <div id="rItems" style="margin-top:10px"></div>
+  </div>
   <label>メモ</label><input id="rNote" placeholder="例：電話予約、指名あり">
   <div class="dlgbtns"><button class="btn danger" id="rDel">取り消す</button><button class="btn" id="rCancel">閉じる</button><button class="btn main" id="rSave">保存</button></div>
+  <div id="rVoidRow" style="display:none"><label id="rVoidLbl" style="margin-top:18px"></label><div class="dlgbtns" style="margin-top:0"><button class="btn" id="rEdit">会計を変更</button><button class="btn danger" id="rVoid">会計を取り消す</button></div></div>
 </dialog>
 
 <!-- 以前の状態に戻す -->
@@ -349,9 +360,14 @@ const hours=()=>S.hours||{from:9,to:20};
 const startOf=r=>toMin(r.time)??hours().from*60;
 const endOf=r=>{const s=startOf(r),e=toMin(r.end);return e&&e>s?e:s+60};
 let TL={from:540,px:1};
+// 自分の予定：予約と同じ並びに kind:'own' で入れる（お客様・メニュー・会計とは無関係。見込みにも数えない）
+const isOwn=r=>r.kind==='own';
+// まだどの予約にもつながっていない、同じお客様・同じ日の会計（二重の会計・つなぎ忘れを見つける）
+const linked=id=>S.reservations.some(r=>r.saleId===id);
+const looseSale=r=>r.customerId?S.sales.find(s=>s.customerId===r.customerId&&s.date===r.date&&!linked(s.id)):null;
 function renderYoyaku(){
   $('#yDate').textContent=jp(resDate)+(resDate===today()?'・今日':'');
-  const list=S.reservations.filter(r=>r.date===resDate);
+  const list=S.reservations.filter(r=>r.date===resDate),nOwn=list.filter(isOwn).length,nRes=list.length-nOwn;
   // 表示する時間帯：営業時間＋はみ出た予約
   let from=hours().from*60,to=hours().to*60;
   list.forEach(r=>{from=Math.min(from,Math.floor(startOf(r)/60)*60);to=Math.max(to,Math.ceil(endOf(r)/60)*60)});
@@ -364,7 +380,12 @@ function renderYoyaku(){
   clusters.forEach(g=>{const cols=[];g.forEach(it=>{let c=cols.findIndex(e=>e<=it.s);if(c<0){c=cols.length;cols.push(0)}cols[c]=it.e;it.col=c});g.forEach(it=>it.n=cols.length)});
   let h='';for(let m=from;m<to;m+=60)h+=`<div class="hr" style="height:${hh}px"><span>${m/60}:00</span></div>`;
   h+=`<div class="hr last"><span>${to/60}:00</span></div><div class="lane" style="height:${(to-from)*px}px">`;
-  h+=items.map(({r,s,e,col,n})=>{const done=r.status==='done',sale=done&&S.sales.find(x=>x.id===r.saleId),ht=Math.max(30,(e-s)*px-3);
+  h+=items.map(({r,s,e,col,n})=>{
+    if(isOwn(r)){const ht=Math.max(30,(e-s)*px-3),short=ht<60;
+      return `<div class="blk own ${short?'short':''}" data-id="${r.id}" style="top:${(s-from)*px+1}px;height:${ht}px;left:calc(${col/n*100}% + 2px);width:calc(${100/n}% - 4px)">`+
+        (short?`<div class="r1"><div class="nm"><span class="t">${toHM(s)}</span><span class="otag">予定</span>${esc(r.name)}</div></div>`
+        :`<div class="r1"><div class="nm"><span class="otag">予定</span>${esc(r.name)}</div></div><div class="t">${toHM(s)}〜${toHM(e)}${r.note?'　'+esc(r.note):''}</div>`)+`</div>`}
+    const done=r.status==='done',sale=done&&S.sales.find(x=>x.id===r.saleId),ht=Math.max(30,(e-s)*px-3);
     const short=ht<60,payB=done?`<span class="tag pay" data-sale="${r.saleId||''}" style="cursor:pointer">済${n>1&&innerWidth<=520?'':' '+(sale?yen(sale.total):'')}</span>`:`<button class="btn main sm pay" data-pay="${r.id}">会計</button>`;
     return `<div class="blk ${done?'done':''} ${short?'short':''}" data-id="${r.id}" style="top:${(s-from)*px+1}px;height:${ht}px;left:calc(${col/n*100}% + 2px);width:calc(${100/n}% - 4px)">`+
       (short?`<div class="r1"><div class="nm"><span class="t">${toHM(s)}</span>${esc(r.name)} 様</div>${payB}</div>`
@@ -372,12 +393,15 @@ function renderYoyaku(){
   const now=new Date(),nm=now.getHours()*60+now.getMinutes();
   if(resDate===today()&&nm>=from&&nm<=to)h+=`<div class="now" style="top:${(nm-from)*px}px"></div>`;
   $('#yList').innerHTML=h+'</div>';
-  $('#yCount').textContent=list.length?`予約 ${list.length}件　空いている時間を押しても予約を入れられます`:'予約はありません。空いている時間を押すと予約を入れられます';
+  $('#yCount').textContent=list.length?`予約 ${nRes}件${nOwn?`・自分の予定 ${nOwn}件`:''}　空いている時間を押しても入れられます`:'予約はありません。空いている時間を押すと予約を入れられます';
 }
 $('#yList').onclick=e=>{
   const p=e.target.closest('[data-pay]');
-  if(p){startCheckout(S.reservations.find(r=>r.id===p.dataset.pay));return}
-  const sd=e.target.closest('[data-sale]');if(sd&&sd.dataset.sale){startEditSale(sd.dataset.sale);return}
+  if(p){const r=S.reservations.find(r=>r.id===p.dataset.pay);if(!r)return;const o=looseSale(r);
+    // 同じ方の会計がこの日すでにある（会計の画面から直接入れた・もう1台で入れた）→ 二重にせず、その会計につなぐ
+    if(o&&confirm(`${r.name} 様は、この日すでに会計（${yen(o.total)}）が入っています。\nこの予約を「会計済み」にしますか？\n\n「キャンセル」を押すと、もう1件あたらしく会計します。`)){r.status='done';r.saleId=o.id;save();renderYoyaku();toast('会計済みにしました');return}
+    startCheckout(r);if(o)co.dupOk=true;return}
+  const sd=e.target.closest('[data-sale]');if(sd&&sd.dataset.sale&&S.sales.some(x=>x.id===sd.dataset.sale)){startEditSale(sd.dataset.sale);return}
   const b=e.target.closest('.blk');if(b){openRes(b.dataset.id);return}
   const lane=$('#yList .lane');if(!lane)return;
   const y=e.clientY-lane.getBoundingClientRect().top;if(y<0)return;
@@ -388,6 +412,15 @@ $('#yPrev').onclick=()=>{resDate=addDay(resDate,-1);renderYoyaku()};
 $('#yNext').onclick=()=>{resDate=addDay(resDate,1);renderYoyaku()};
 $('#yToday').onclick=()=>{resDate=today();renderYoyaku()};
 $('#yAdd').onclick=()=>openRes(null);
+$('#yOwn').onclick=()=>openRes(null,'','','own');
+let resKind='res';
+function setKind(k){resKind=k;const own=k==='own',n=$('#rName');
+  $$('#rKind button').forEach(b=>b.classList.toggle('on',b.dataset.k===k));
+  $('#rResOnly').style.display=own?'none':'';$('#rNameLbl').textContent=own?'予定の内容':'お名前';
+  n.placeholder=own?'例：仕入れ・講習・休み':'例：山田 花子';own?n.removeAttribute('list'):n.setAttribute('list','names');
+  $('#rNote').placeholder=own?'例：場所・持ち物':'例：電話予約、指名あり';
+  $('#rTitle').textContent=editRes?(own?'予定の変更':'予約の変更'):(own?'自分の予定を入れる':'予約を入れる')}
+$('#rKind').onclick=e=>{const b=e.target.closest('[data-k]');if(b)setKind(b.dataset.k)};
 
 function chips(sel,arr,after,list=S.menus){const el=$(sel);
   el.innerHTML=list.map(m=>`<button type="button" class="chip ${arr.includes(m.name)?'on':''}" data-n="${esc(m.name)}">${esc(m.name)}</button>`).join('');
@@ -400,7 +433,7 @@ function renderRItems(){const it=rItems();
     +`<div class="line" style="font-weight:600"><span>合計（見込み）</span><span id="rTotal">${yen(it.reduce((a,b)=>a+b.price,0))}</span></div>`:''}
 $('#rItems').oninput=e=>{const n=e.target.dataset.n;if(n==null)return;resPx[n]=Math.max(0,+e.target.value||0);$('#rTotal').textContent=yen(rItems().reduce((a,b)=>a+b.price,0))};
 $('#rItems').onchange=e=>{if(e.target.dataset.n!=null)renderRItems()};
-function openRes(id,presetName,presetTime){
+function openRes(id,presetName,presetTime,kind){
   editRes=id?S.reservations.find(r=>r.id===id):null;
   const r=editRes||{date:resDate,time:presetTime||'10:00',name:presetName||'',menus:[],note:''};
   $('#rTitle').textContent=editRes?'予約の変更':'予約を入れる';
@@ -409,10 +442,21 @@ function openRes(id,presetName,presetTime){
   // 商品：設定の商品＋（設定から外した商品でも）この予約に入っている物
   const pl=[...prods(),...resProds.filter(n=>!prods().some(p=>p.name===n)).map(n=>({name:n}))];
   $('#rProdsBox').style.display=pl.length?'':'none';chips('#rProds',resProds,renderRItems,pl);
-  $('#rDel').style.display=editRes&&editRes.status!=='done'?'':'none';
+  const done=editRes&&editRes.status==='done',sale=done&&S.sales.find(x=>x.id===editRes.saleId);
+  $('#rDel').style.display=editRes&&!done?'':'none';
+  setKind(editRes?(isOwn(editRes)?'own':'res'):kind||'res');$('#rKind').style.display=done?'none':'';
+  // 会計済みの予約：ここから会計の変更・取り消しができる
+  $('#rVoidRow').style.display=done?'':'none';$('#rEdit').style.display=sale?'':'none';
+  $('#rVoidLbl').textContent=sale?`会計済み　${yen(sale.total)}（${sale.pay==='QR'?'QR決済':sale.pay}）`:'会計済みの印だけが残っています（売上はありません）';
+  $('#rVoid').textContent=sale?'会計を取り消す':'会計前に戻す';
   renderRItems();fillNames();$('#dlgRes').showModal();$('#rTitle').focus();
 }
 $('#rCancel').onclick=()=>$('#dlgRes').close();
+$('#rEdit').onclick=()=>{if(!editRes||!editRes.saleId)return;$('#dlgRes').close();startEditSale(editRes.saleId)};
+$('#rVoid').onclick=()=>{if(!editRes)return;const s=S.sales.find(x=>x.id===editRes.saleId);
+  if(s){if(!askVoid(s))return}
+  else{if(!confirm('この予約を「会計前」に戻しますか？'))return;editRes.status='yoyaku';delete editRes.saleId;save();toast('会計前に戻しました')}
+  $('#dlgRes').close();renderYoyaku()};
 // 所要時間ボタン：開始から◯分後を終了に
 $('#rDur').onclick=e=>{const b=e.target.closest('[data-m]');if(!b)return;const s=toMin($('#rTime').value);if(s==null){alert('先に開始時間を入れてください');return}$('#rEnd').value=toHM(s+ +b.dataset.m)};
 // 開始を動かしたら、長さはそのままで終了も動かす
@@ -420,17 +464,19 @@ $('#rTime').onfocus=()=>{$('#rTime').dataset.prev=$('#rTime').value};
 $('#rTime').onchange=()=>{const p=toMin($('#rTime').dataset.prev),s=toMin($('#rTime').value),e=toMin($('#rEnd').value);
   if(s!=null){$('#rEnd').value=toHM(p!=null&&e!=null&&e>p?s+(e-p):s+60)}$('#rTime').dataset.prev=$('#rTime').value};
 $('#rSave').onclick=()=>{
-  const name=$('#rName').value.trim();if(!name){alert('お名前を入れてください');return}
+  const own=resKind==='own',name=$('#rName').value.trim();if(!name){alert(own?'予定の内容を入れてください':'お名前を入れてください');return}
   const st=$('#rTime').value,en=$('#rEnd').value;
   if(!st||!en){alert('開始と終了の時間を入れてください');return}
   if(toMin(en)<=toMin(st)){alert('終了は開始より後の時間にしてください');return}
-  const c=ensureCust(name);
-  const d={date:$('#rDate').value||resDate,time:st,end:en,name,customerId:c.id,menus:[...resMenus],prods:[...resProds],items:rItems().map(({name,price,kind})=>kind==='p'?{name,price,kind}:{name,price}),note:$('#rNote').value.trim()};
-  if(editRes)Object.assign(editRes,d);else S.reservations.push({id:uid(),status:'yoyaku',...d});
-  save();resDate=d.date;$('#dlgRes').close();show('yoyaku');toast(editRes?'予約を変更しました':'予約を入れました');
+  const base={date:$('#rDate').value||resDate,time:st,end:en,name,note:$('#rNote').value.trim()};
+  const d=own?{...base,kind:'own',menus:[],prods:[],items:[]}
+    :{...base,customerId:ensureCust(name).id,menus:[...resMenus],prods:[...resProds],items:rItems().map(({name,price,kind})=>kind==='p'?{name,price,kind}:{name,price})};
+  if(editRes){Object.assign(editRes,d);if(own)delete editRes.customerId;else delete editRes.kind}else S.reservations.push({id:uid(),status:'yoyaku',...d});
+  save();resDate=d.date;$('#dlgRes').close();show('yoyaku');toast(own?(editRes?'予定を変更しました':'予定を入れました'):editRes?'予約を変更しました':'予約を入れました');
 };
-$('#rDel').onclick=()=>{if(!editRes||!confirm(`${editRes.name} 様の予約を取り消しますか？`))return;
-  S.reservations=S.reservations.filter(r=>r!==editRes);save();$('#dlgRes').close();renderYoyaku();toast('予約を取り消しました')};
+$('#rDel').onclick=()=>{if(!editRes)return;const own=isOwn(editRes);
+  if(!confirm(own?`「${editRes.name}」の予定を取り消しますか？`:`${editRes.name} 様の予約を取り消しますか？`))return;
+  S.reservations=S.reservations.filter(r=>r!==editRes);save();$('#dlgRes').close();renderYoyaku();toast(own?'予定を取り消しました':'予約を取り消しました')};
 
 /* ---- カレンダー ---- */
 let calYM=today().slice(0,7);
@@ -443,8 +489,9 @@ function renderCal(){
     if(i===35&&!inM)break;
     const rs=S.reservations.filter(r=>r.date===ds).sort((a,b)=>(a.time||'').localeCompare(b.time||''));
     const cls=['day',inM?'':'out',ds===t?'today':'',d.getDay()===0?'sun':d.getDay()===6?'sat':''].join(' ');
-    h+=`<div class="${cls}" data-d="${ds}"><span class="n">${d.getDate()}</span>${rs.length?`<span class="cnt">${rs.length}</span>`:''}`+
-      rs.slice(0,3).map(r=>`<div class="ev ${r.status==='done'?'done':''}">${r.time?r.time+' ':''}${esc(r.name)}</div>`).join('')+
+    const no=rs.filter(isOwn).length,nr=rs.length-no;
+    h+=`<div class="${cls}" data-d="${ds}"><span class="n">${d.getDate()}</span>${nr?`<span class="cnt">${nr}</span>`:''}${no?`<span class="cnt own">${no}</span>`:''}`+
+      rs.slice(0,3).map(r=>`<div class="ev ${isOwn(r)?'own':r.status==='done'?'done':''}">${r.time?r.time+' ':''}${isOwn(r)?'予定 ':''}${esc(r.name)}</div>`).join('')+
       (rs.length>3?`<div class="more">ほか${rs.length-3}件</div>`:'')+`</div>`;
   }
   $('#cal').innerHTML=h;
@@ -468,7 +515,16 @@ function startEditSale(id){const s=S.sales.find(x=>x.id===id);if(!s)return;
   resetCheckout();co.editId=id;co.items=s.items.map(i=>({...i}));co.pay=s.pay;
   $('#kName').value=s.name==='お客様'&&!s.customerId?'':s.name;$('#kDate').value=s.date;$('#kDisc').value=s.discount||'';$('#kMemo').value=s.memo||'';
   show('kaikei')}
-function voidSale(s){S.sales=S.sales.filter(v=>v!==s);S.reservations.forEach(r=>{if(r.saleId===s.id){r.status='yoyaku';delete r.saleId}});save()}
+// 取り消し：売上から消し、予約は「会計前」に戻す。ただし同じ方・同じ日の会計がもう1件残っていれば、予約はそちらにつなぐ（会計済みのまま）
+function voidSale(s){S.sales=S.sales.filter(v=>v!==s);
+  S.reservations.forEach(r=>{if(r.saleId===s.id){r.status='yoyaku';delete r.saleId;const o=looseSale(r);if(o){r.status='done';r.saleId=o.id}}});save()}
+// 確かめてから取り消す（会計の画面・予約・カルテの共通）。同じ日に会計が残っていれば知らせる
+function askVoid(s){if(!s)return false;
+  if(!confirm(`${s.name} 様の ${jp(s.date)} の会計 ${yen(s.total)} を取り消しますか？\n（売上から消えます。予約があれば「会計前」に戻ります）`))return false;
+  voidSale(s);if(co.editId===s.id)resetCheckout();
+  const rest=s.customerId?S.sales.filter(x=>x.customerId===s.customerId&&x.date===s.date):[];
+  if(rest.length)alert(`会計を取り消しました。\n\n${s.name} 様は、${jp(s.date)} の会計がまだ ${rest.length}件（${yen(sumOf(rest))}）残っています。\nそれも間違いのときは、同じように取り消してください。`);
+  else toast('会計を取り消しました');return true}
 function subtotal(){return co.items.reduce((a,b)=>a+b.price,0)}
 function total(){return Math.max(0,subtotal()-(+$('#kDisc').value||0))}
 function calc(){const t=total();$('#kTotal').textContent=yen(t);const r=+$('#kRecv').value||0;$('#kChange').textContent=r?(r>=t?yen(r-t):'不足'):'—'}
@@ -504,9 +560,8 @@ $('#kDisc').oninput=calc;$('#kRecv').oninput=calc;$('#kName').oninput=custHint;
 $('#kClear').onclick=()=>{
   if(co.editId){const d=$('#kDate').value;resetCheckout();renderKaikei();uDate=d||uDate;show('uriage');return}
   if(co.items.length&&!confirm('入力を消してやり直しますか？'))return;resetCheckout();renderKaikei()};
-$('#kVoid').onclick=()=>{const s=S.sales.find(x=>x.id===co.editId);if(!s)return;
-  if(!confirm(`${s.name} 様の会計 ${yen(s.total)} を取り消しますか？\n（売上から消え、予約は「会計前」に戻ります）`))return;
-  voidSale(s);const d=s.date;resetCheckout();renderKaikei();uDate=d;show('uriage');toast('会計を取り消しました')};
+$('#kVoid').onclick=()=>{const s=S.sales.find(x=>x.id===co.editId);if(!s||!askVoid(s))return;
+  renderKaikei();uDate=s.date;show('uriage')};
 $('#kDone').onclick=()=>{
   if(!co.items.length){alert('メニューを選んでください');return}
   const t=total();if(co.pay==='現金'){const r=+$('#kRecv').value||0;if(r&&r<t){alert('お預かりが足りません');return}}
@@ -515,11 +570,17 @@ $('#kDone').onclick=()=>{
   if(co.editId){const s=S.sales.find(x=>x.id===co.editId);if(!s){alert('この会計は取り消されています');resetCheckout();renderKaikei();return}
     Object.assign(s,{date:$('#kDate').value||s.date,customerId:c?c.id:null,name:name||'お客様',items,discount:+$('#kDisc').value||0,total:t,pay:co.pay,memo:$('#kMemo').value.trim()});
     save();toast(`会計を変更しました　${yen(t)}`);uDate=s.date;resetCheckout();renderKaikei();show('uriage');return}
+  // 二重の会計を防ぐ：同じ方の会計がその日にもうあれば、確かめる
+  const kd=$('#kDate').value||today(),ex=c&&!co.dupOk?S.sales.filter(s=>s.customerId===c.id&&s.date===kd):[];
+  if(ex.length&&!confirm(`${name} 様は、${jp(kd)} にすでに会計が ${ex.length}件（${yen(sumOf(ex))}）入っています。\nもう1件、あたらしく会計しますか？\n\n（二重に入れてしまわないための確認です）`))return;
   const sale={id:uid(),date:$('#kDate').value||today(),time:hm(),customerId:c?c.id:null,name:name||'お客様',items,discount:+$('#kDisc').value||0,total:t,pay:co.pay,memo:$('#kMemo').value.trim()};
   S.sales.push(sale);
-  const r=co.resId&&S.reservations.find(x=>x.id===co.resId);if(r){r.status='done';r.saleId=sale.id}
+  const fromRes=co.resId&&S.reservations.find(x=>x.id===co.resId);
+  // 会計の画面から直接入れたときも、同じ方・同じ日の「会計前」の予約があれば、その予約を会計済みにする
+  const r=fromRes||(c&&S.reservations.filter(x=>!isOwn(x)&&x.status!=='done'&&x.customerId===c.id&&x.date===sale.date).sort((a,b)=>(a.time||'').localeCompare(b.time||''))[0]);
+  if(r){r.status='done';r.saleId=sale.id}
   save();
-  resetCheckout();if(r){resDate=r.date;show('yoyaku')}else renderKaikei();
+  resetCheckout();if(fromRes){resDate=r.date;show('yoyaku')}else renderKaikei();
   openReceipt(sale.id,true);
 };
 
@@ -592,13 +653,17 @@ function openCust(id){
   editCust=id?S.customers.find(c=>c.id===id):null;
   const c=editCust||{name:'',tel:'',birth:'',memo:''};
   $('#cName').value=c.name;$('#cTel').value=c.tel||'';$('#cBirth').value=c.birth||'';$('#cMemo').value=c.memo||'';
-  const ss=editCust?S.sales.filter(s=>s.customerId===c.id).sort((a,b)=>(b.date+b.time).localeCompare(a.date+a.time)):[];
-  const st=editCust?custStats(c.id):{n:0,sum:0};
-  $('#cHist').innerHTML=(ss.length?`<div class="sub">来店${st.n}回・累計 ${yen(st.sum)}</div>`:'')+(ss.length?ss.map(s=>`<div class="h"><b>${jp(s.date)}</b>　${esc(s.items.map(i=>i.name).join('・'))}　${yen(s.total)}${s.memo?`<div class="sub">${esc(s.memo)}</div>`:''}</div>`).join(''):'<p class="sub">まだありません</p>');
+  renderHist();
   $('#cDel').style.display=editCust?'':'none';
   $('#cToRes').parentElement.style.display=editCust?'':'none';
   $('#dlgCust').showModal();
 }
+// 来店履歴：1件ずつ、会計の変更・取り消しができる
+function renderHist(){const c=editCust,ss=c?S.sales.filter(s=>s.customerId===c.id).sort((a,b)=>(b.date+b.time).localeCompare(a.date+a.time)):[],st=c?custStats(c.id):{n:0,sum:0};
+  $('#cHist').innerHTML=ss.length?`<div class="sub">来店${st.n}回・累計 ${yen(st.sum)}</div>`+ss.map(s=>`<div class="h"><div class="hb"><b>${jp(s.date)}</b>　${esc(s.items.map(i=>i.name).join('・'))}　${yen(s.total)}${s.memo?`<div class="sub">${esc(s.memo)}</div>`:''}</div><button type="button" class="btn sm" data-ed="${s.id}">変更</button><button type="button" class="btn sm danger" data-vd="${s.id}">消す</button></div>`).join(''):'<p class="sub">まだありません</p>'}
+$('#cHist').onclick=e=>{const v=e.target.closest('[data-vd]');
+  if(v){if(askVoid(S.sales.find(x=>x.id===v.dataset.vd))){renderHist();renderOkyaku()}return}
+  const d=e.target.closest('[data-ed]');if(d){$('#dlgCust').close();startEditSale(d.dataset.ed)}};
 $('#cClose').onclick=()=>$('#dlgCust').close();
 function saveCust(){
   const name=$('#cName').value.trim();if(!name){alert('お名前を入れてください');return false}
@@ -617,7 +682,7 @@ $('#cToPay').onclick=()=>{if(!saveCust())return;$('#dlgCust').close();startCheck
 /* ---- 売上 ---- */
 let uDate=today();
 const addMon=(ym,k)=>{let [y,m]=ym.split('-').map(Number);m+=k;while(m>12){m-=12;y++}while(m<1){m+=12;y--}return `${y}-${String(m).padStart(2,'0')}`};
-const pendingRes=pre=>S.reservations.filter(r=>r.status!=='done'&&r.date&&r.date.startsWith(pre)&&r.date>=today());
+const pendingRes=pre=>S.reservations.filter(r=>!isOwn(r)&&r.status!=='done'&&r.date&&r.date.startsWith(pre)&&r.date>=today());
 function forecast(ym){const mon=S.sales.filter(s=>s.date.startsWith(ym)),rs=pendingRes(ym),est=rs.reduce((a,r)=>a+resEst(r),0);
   return{sold:sumOf(mon),ns:mon.length,est,nr:rs.length,nm:rs.filter(r=>!resNames(r).length).length,total:sumOf(mon)+est}}
 function renderForecast(ym){const f=forecast(ym),M=+ym.slice(5);
@@ -652,8 +717,9 @@ function renderUriage(){
   $('#uMonLbl').textContent=`${+ym.slice(5)}月の売上`;$('#uMon').textContent=yen(sumOf(mon));$('#uMonSub').innerHTML=esc(`${mon.length}名`)+splitTxt(mon);
   renderBreakdown(uBd==='day'?day:mon,uBd==='day'?'この日':`${+ym.slice(5)}月`);
   renderForecast(ym);
+  const dupN=s=>s.customerId?day.filter(x=>x.customerId===s.customerId).length:1;
   $('#uList').innerHTML=day.length?day.map(s=>`<div class="item" data-sale="${s.id}"><div class="time" style="font-size:15px">${s.time}</div><div class="body"><div class="name" style="font-size:16px">${esc(s.name)} 様</div>
-    <div class="sub">${esc(s.items.map(i=>(isProd(i)?'［商品］':'')+i.name).join('・'))}${s.discount?`（値引 ${yen(s.discount)}）`:''}・${s.pay}</div></div><b>${yen(s.total)}</b><span class="sub" style="margin-left:4px">›</span></div>`).join('')+'<p class="sub" style="margin:10px 4px 0">会計を押すと、変更・取り消しができます</p>'
+    <div class="sub">${esc(s.items.map(i=>(isProd(i)?'［商品］':'')+i.name).join('・'))}${s.discount?`（値引 ${yen(s.discount)}）`:''}・${s.pay}</div>${dupN(s)>1?`<div class="sub" style="color:var(--warn)">⚠ この方の会計が、この日に${dupN(s)}件あります</div>`:''}</div><b>${yen(s.total)}</b><span class="sub" style="margin-left:4px">›</span></div>`).join('')+'<p class="sub" style="margin:10px 4px 0">会計を押すと、変更・取り消しができます</p>'
     :'<p class="empty">この日の会計はありません</p>';
   const days={};mon.forEach(s=>{(days[s.date]=days[s.date]||[]).push(s)});
   $('#uDailyLbl').textContent=`${+ym.slice(5)}月の日別`;
@@ -687,7 +753,7 @@ $('#sProds').oninput=e=>{const t=e.target;if(t.dataset.i==null)return;const m=S.
 $('#sProds').onclick=e=>{const b=e.target.closest('[data-rm]');if(!b)return;const m=S.products[b.dataset.rm];if(!confirm(`「${m.name}」を商品から外しますか？\n（これまでの売上はそのまま残ります）`))return;S.products.splice(+b.dataset.rm,1);save();renderSettei()};
 $('#sAddProd').onclick=()=>{S.products=[...prods(),{name:'新しい商品',price:0}];save();renderSettei();const ins=$$('#sProds input[data-f="name"]');ins[ins.length-1].select()};
 /* ---- アップデート ---- */
-const APP_VER='2.6'; // ←直したら version.json と一緒に上げる
+const APP_VER='2.7'; // ←直したら version.json と一緒に上げる
 let latestVer=null;
 async function checkUpdate(){try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});latestVer=(await r.json()).v}catch(e){latestVer=null}return latestVer}
 function renderVer(){if(!$('#sVer'))return;$('#sVer').textContent='v'+APP_VER;
